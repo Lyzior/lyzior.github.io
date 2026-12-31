@@ -1,0 +1,76 @@
+(function(){
+  // To add a language: one line here, nothing else.
+  var T={
+    en:["English","Soon","Time of day"],
+    fr:["Français","Bientôt","Heure du jour"],
+    es:["Español","Pronto","Hora del día"],
+    ar:["العربية","قريبًا","ساعة اليوم"],
+    ru:["Русский","Скоро","Время суток"],
+    zh:["中文","即将上线","一天中的时间"]
+  };
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,body=document.body;
+  var edge=$("edge"),hour=$("hour"),mark=$("mark"),held=null,timer=0,startX=0;
+
+  /* language */
+  function setLang(l,save){
+    root.lang=l==="zh"?"zh-Hans":l;root.dir=l==="ar"?"rtl":"ltr";
+    if($("soon"))$("soon").textContent=T[l][1];edge.setAttribute("aria-label",T[l][2]);
+    [].forEach.call(document.querySelectorAll("#langs button"),function(b){b.setAttribute("aria-pressed",b.dataset.l===l)});
+    if(save)try{localStorage.setItem("lang",l)}catch(e){}
+    fit();
+  }
+  Object.keys(T).forEach(function(l){
+    var li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("span");
+    b.type="button";b.dataset.l=l;b.lang=l;s.textContent=T[l][0];b.appendChild(s);
+    b.onclick=function(){setLang(l,true)};li.appendChild(b);$("langs").appendChild(li);
+  });
+  function firstLang(){
+    var s;try{s=localStorage.getItem("lang")}catch(e){}
+    if(T[s])return s;
+    var n=navigator.languages||[navigator.language||"en"];
+    for(var i=0;i<n.length;i++){var c=n[i].slice(0,2).toLowerCase();if(T[c])return c}
+    return "en";
+  }
+
+  /* the name fills the sheet */
+  function fit(){
+    var m=mark.parentNode,up=getComputedStyle(mark).writingMode!=="horizontal-tb";
+    mark.style.fontSize="100px";
+    var r=mark.getBoundingClientRect(),long=up?r.height:r.width,wide=up?r.width:r.height;
+    var a=up?m.clientHeight:m.clientWidth,b=up?m.clientWidth:m.clientHeight;
+    mark.style.fontSize=Math.floor(Math.min(a/long,b/wide)*100)+"px";
+  }
+
+  /* the edge crosses the page once a day, on the visitor's clock */
+  function now(){var d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
+  function draw(){
+    var m=held===null?now():held,w=body.clientWidth,x=m/1440*w,k=Math.floor(m);
+    root.style.setProperty("--x",x+"px");
+    edge.classList.toggle("flip",x>w-110);
+    hour.textContent=("0"+Math.floor(k/60)).slice(-2)+":"+("0"+k%60).slice(-2);
+    edge.setAttribute("aria-valuenow",k);edge.setAttribute("aria-valuetext",hour.textContent);
+  }
+  function glide(){body.classList.add("glide");setTimeout(function(){body.classList.remove("glide")},950)}
+  function hold(m){clearTimeout(timer);body.classList.remove("glide");held=Math.max(0,Math.min(1439,m));draw()}
+  function release(ms){clearTimeout(timer);timer=setTimeout(function(){held=null;glide();draw()},ms)}
+  edge.addEventListener("pointerdown",function(e){edge.setPointerCapture(e.pointerId);startX=e.clientX;hold(e.clientX/body.clientWidth*1440)});
+  edge.addEventListener("pointermove",function(e){if(edge.hasPointerCapture(e.pointerId))hold(e.clientX/body.clientWidth*1440)});
+  ["pointerup","pointercancel"].forEach(function(n){edge.addEventListener(n,function(){release(700)})});
+  // a plain tap on a link or language lying under the edge still works
+  edge.addEventListener("pointerup",function(e){
+    if(Math.abs(e.clientX-startX)>5)return;
+    document.elementsFromPoint(e.clientX,e.clientY).some(function(n){var b=n.closest(".langs button,.state a");if(b)b.click();return b});
+  });
+  edge.addEventListener("keydown",function(e){
+    var s={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15}[e.key];if(!s)return;
+    e.preventDefault();hold((held===null?now():held)+s);release(4000);
+  });
+
+  addEventListener("resize",function(){fit();draw()});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)draw()});
+  setInterval(function(){if(held===null)draw()},1000);
+  setLang(firstLang(),false);
+  held=0;draw();held=null;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){glide();draw()})});
+  if(document.fonts)document.fonts.ready.then(fit);
+})();
