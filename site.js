@@ -14,7 +14,8 @@
   /* language */
   function setLang(l,save){
     root.lang=l==="zh"?"zh-Hans":l;root.dir=l==="ar"?"rtl":"ltr";
-    if($("soon"))$("soon").textContent=T[l][1];edge.setAttribute("aria-label",T[l][2]);
+    if($("soon"))$("soon").textContent=T[l][1];
+    var P=window.PAGE_TEXT&&PAGE_TEXT[l];if(P)Object.keys(P).forEach(function(i){$(i).textContent=P[i]});edge.setAttribute("aria-label",T[l][2]);
     [].forEach.call(document.querySelectorAll("#langs button"),function(b){b.setAttribute("aria-pressed",b.dataset.l===l)});
     if(save)try{localStorage.setItem("lang",l)}catch(e){}
     fit();
@@ -59,7 +60,7 @@
   // a plain tap on a link or language lying under the edge still works
   edge.addEventListener("pointerup",function(e){
     if(Math.abs(e.clientX-startX)>5)return;
-    document.elementsFromPoint(e.clientX,e.clientY).some(function(n){var b=n.closest(".langs button,.state a");if(b)b.click();return b});
+    document.elementsFromPoint(e.clientX,e.clientY).some(function(n){var b=n.closest(".langs button,.state a,.go");if(b)b.click();return b});
   });
   edge.addEventListener("keydown",function(e){
     var s={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15}[e.key];if(!s)return;
