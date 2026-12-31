@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lyzior</title>
+<meta name="description" content="Lyzior">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M0 0h14v32H0z'/%3E%3Cpath d='M18 0h14v32H18z'/%3E%3Cpath fill='%23e30613' d='M14 0h4v32h-4z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter Tight";src:url(fonts/latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F}
+@font-face{font-family:"Inter Tight";src:url(fonts/cyrillic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{--red:#e30613;--pad:clamp(20px,3vw,48px);--x:50vw}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#fff;isolation:isolate;
+  font-family:"Inter Tight","Helvetica Neue",Helvetica,Arial,"Noto Sans Arabic","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  font-size:19px;line-height:1.25;-webkit-text-size-adjust:100%}
+/* the black side, right of the edge */
+.day{position:absolute;inset:0;background:#fff}
+.night{position:absolute;inset:0;background:#000;transform:translateX(var(--x))}
+/* everything written turns to the opposite colour of what is behind it */
+.sheet{position:absolute;inset:0;color:#fff;mix-blend-mode:difference;display:flex;flex-direction:column;
+  padding:max(var(--pad),env(safe-area-inset-top)) var(--pad) 0}
+header{display:grid;grid-template-columns:repeat(12,1fr);column-gap:16px;align-items:start}
+.state{grid-column:1/span 6;font-weight:650;font-size:clamp(26px,2.6vw,40px);line-height:1.1;letter-spacing:-.02em}
+.langs{grid-column:7/-1;display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0}
+.langs button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;min-height:44px;font-weight:450}
+.langs span{border-bottom:3px solid transparent;padding-bottom:1px}
+.langs button:hover span{border-color:currentColor}
+.langs [aria-pressed=true]{font-weight:750}
+.langs [aria-pressed=true] span{border-color:currentColor}
+.langs button:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+main{flex:1;min-height:0;display:flex;align-items:flex-end;direction:ltr;margin-bottom:64px}
+h1{font-weight:750;font-size:33vw;line-height:1;letter-spacing:-.055em;white-space:nowrap;user-select:none;-webkit-user-select:none}
+/* the edge */
+.edge{position:absolute;top:0;bottom:0;left:0;width:48px;margin-left:-24px;transform:translateX(var(--x));
+  cursor:ew-resize;touch-action:pan-y;outline:0;direction:ltr}
+.edge::before{content:"";position:absolute;top:0;bottom:0;left:21px;width:6px;background:var(--red)}
+.edge:focus-visible::before{left:18px;width:12px}
+.hour{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:27px;background:var(--red);color:#fff;
+  font-weight:650;font-variant-numeric:tabular-nums;padding:6px 12px;white-space:nowrap}
+.edge.flip .hour{left:auto;right:27px}
+.glide .night,.glide .edge{transition:transform .9s cubic-bezier(.7,0,.15,1)}
+@media (orientation:portrait) and (max-width:900px){
+  .state,.langs{grid-column:1/-1}
+  .langs{margin-top:14px}
+  main{align-items:flex-start;justify-content:center;margin-top:20px}
+  h1{writing-mode:vertical-rl;font-size:26vh}
+}
+@media (max-height:480px){.state{font-size:24px}main{margin-bottom:52px}}
+@media (prefers-reduced-motion:reduce){.glide .night,.glide .edge{transition:none}}
+</style>
+</head>
+<body>
+<div class="day"></div>
+<div class="night"></div>
+<div class="sheet">
+  <header>
+    <p class="state" id="state">Soon</p>
+    <ul class="langs" id="langs"></ul>
+  </header>
+  <main><h1 id="mark">Lyzior</h1></main>
+</div>
+<div class="edge" id="edge" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" aria-label="Time of day"><span class="hour" id="hour">00:00</span></div>
+<script>
+(function(){
+  // To add a language: one line here, nothing else.
+  var T={
+    en:["English","Soon","Time of day"],
+    fr:["Français","Bientôt","Heure du jour"],
+    es:["Español","Pronto","Hora del día"],
+    ar:["العربية","قريبًا","ساعة اليوم"],
+    ru:["Русский","Скоро","Время суток"],
+    zh:["中文","即将上线","一天中的时间"]
+  };
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,body=document.body;
+  var edge=$("edge"),hour=$("hour"),mark=$("mark"),held=null,timer=0,startX=0;
+
+  /* language */
+  function setLang(l,save){
+    root.lang=l==="zh"?"zh-Hans":l;root.dir=l==="ar"?"rtl":"ltr";
+    $("state").textContent=T[l][1];edge.setAttribute("aria-label",T[l][2]);
+    [].forEach.call(document.querySelectorAll("#langs button"),function(b){b.setAttribute("aria-pressed",b.dataset.l===l)});
+    if(save)try{localStorage.setItem("lang",l)}catch(e){}
+    fit();
+  }
+  Object.keys(T).forEach(function(l){
+    var li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("span");
+    b.type="button";b.dataset.l=l;b.lang=l;s.textContent=T[l][0];b.appendChild(s);
+    b.onclick=function(){setLang(l,true)};li.appendChild(b);$("langs").appendChild(li);
+  });
+  function firstLang(){
+    var s;try{s=localStorage.getItem("lang")}catch(e){}
+    if(T[s])return s;
+    var n=navigator.languages||[navigator.language||"en"];
+    for(var i=0;i<n.length;i++){var c=n[i].slice(0,2).toLowerCase();if(T[c])return c}
+    return "en";
+  }
+
+  /* the name fills the sheet */
+  function fit(){
+    var m=mark.parentNode,up=getComputedStyle(mark).writingMode!=="horizontal-tb";
+    mark.style.fontSize="100px";
+    var r=mark.getBoundingClientRect(),long=up?r.height:r.width,wide=up?r.width:r.height;
+    var a=up?m.clientHeight:m.clientWidth,b=up?m.clientWidth:m.clientHeight;
+    mark.style.fontSize=Math.floor(Math.min(a/long,b/wide)*100)+"px";
+  }
+
+  /* the edge crosses the page once a day, on the visitor's clock */
+  function now(){var d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60}
+  function draw(){
+    var m=held===null?now():held,w=body.clientWidth,x=m/1440*w,k=Math.floor(m);
+    root.style.setProperty("--x",x+"px");
+    edge.classList.toggle("flip",x>w-110);
+    hour.textContent=("0"+Math.floor(k/60)).slice(-2)+":"+("0"+k%60).slice(-2);
+    edge.setAttribute("aria-valuenow",k);edge.setAttribute("aria-valuetext",hour.textContent);
+  }
+  function glide(){body.classList.add("glide");setTimeout(function(){body.classList.remove("glide")},950)}
+  function hold(m){clearTimeout(timer);body.classList.remove("glide");held=Math.max(0,Math.min(1439,m));draw()}
+  function release(ms){clearTimeout(timer);timer=setTimeout(function(){held=null;glide();draw()},ms)}
+  edge.addEventListener("pointerdown",function(e){edge.setPointerCapture(e.pointerId);startX=e.clientX;hold(e.clientX/body.clientWidth*1440)});
+  edge.addEventListener("pointermove",function(e){if(edge.hasPointerCapture(e.pointerId))hold(e.clientX/body.clientWidth*1440)});
+  ["pointerup","pointercancel"].forEach(function(n){edge.addEventListener(n,function(){release(700)})});
+  // a plain tap on a language lying under the edge still chooses it
+  edge.addEventListener("pointerup",function(e){
+    if(Math.abs(e.clientX-startX)>5)return;
+    document.elementsFromPoint(e.clientX,e.clientY).some(function(n){var b=n.closest(".langs button");if(b)b.click();return b});
+  });
+  edge.addEventListener("keydown",function(e){
+    var s={ArrowRight:15,ArrowUp:15,ArrowLeft:-15,ArrowDown:-15}[e.key];if(!s)return;
+    e.preventDefault();hold((held===null?now():held)+s);release(4000);
+  });
+
+  addEventListener("resize",function(){fit();draw()});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)draw()});
+  setInterval(function(){if(held===null)draw()},1000);
+  setLang(firstLang(),false);
+  held=0;draw();held=null;
+  requestAnimationFrame(function(){requestAnimationFrame(function(){glide();draw()})});
+  if(document.fonts)document.fonts.ready.then(fit);
+})();
+</script>
+</body>
+</html>
