@@ -72,6 +72,10 @@
     e.preventDefault();hold((held===null?now():held)+s);release(4000);
   });
 
+  /* no zoom: iPhone ignores the viewport tag, trackpads and ctrl + wheel send "wheel" */
+  ["gesturestart","gesturechange"].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+  addEventListener("wheel",function(e){if(e.ctrlKey)e.preventDefault()},{passive:false});
+
   addEventListener("resize",function(){fit();draw()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)draw()});
   setInterval(function(){if(held===null)draw()},1000);

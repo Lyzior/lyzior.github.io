@@ -3,6 +3,8 @@
 :root{--red:#e30613;--pad:clamp(20px,3vw,48px);--x:50vw}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
+/* no zoom: fingers scroll, they never scale the page */
+html{touch-action:pan-x pan-y;overflow-x:hidden} /* the black side never widens the page */
 body{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#fff;isolation:isolate;
   font-family:"Inter Tight","Helvetica Neue",Helvetica,Arial,"Noto Sans Arabic","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
   font-size:19px;line-height:1.25;-webkit-text-size-adjust:100%}
