@@ -389,6 +389,20 @@
     "zh": "链接"
    },
    "items": []
+  },
+  {
+   "slug": "junk",
+   "parent": "artmisc",
+   "kind": "images",
+   "names": {
+    "en": "Junk",
+    "fr": "Camelote",
+    "es": "Chatarra",
+    "ar": "خردة",
+    "ru": "Хлам",
+    "zh": "废品"
+   },
+   "items": []
   }
  ],
  "built": [
