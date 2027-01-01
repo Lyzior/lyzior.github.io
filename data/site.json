@@ -402,12 +402,21 @@
     "ru": "Хлам",
     "zh": "废品"
    },
-   "items": []
+   "items": [
+    {
+     "src": "/uploads/2027/01/20270101230359-1.webp",
+     "w": 1024,
+     "h": 1024,
+     "title": "",
+     "at": "2027-01-01T23:03"
+    }
+   ]
   }
  ],
  "built": [
   "artmisc/index.html",
   "artmisc/intimate/index.html",
+  "artmisc/junk/index.html",
   "custom.css",
   "index.html"
  ]
