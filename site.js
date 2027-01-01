@@ -1,12 +1,13 @@
 (function(){
-  // To add a language: one line here, nothing else.
+  // One line per language: its name, "time" (red tag), "time of day" (read aloud), "Intimate".
+  // Texts that belong to one page only are in PAGE_TEXT, on that page.
   var T={
-    en:["English","Soon","Time of day"],
-    fr:["Français","Bientôt","Heure du jour"],
-    es:["Español","Pronto","Hora del día"],
-    ar:["العربية","قريبًا","ساعة اليوم"],
-    ru:["Русский","Скоро","Время суток"],
-    zh:["中文","即将上线","一天中的时间"]
+    en:["English","Time","Time of day","Intimate"],
+    fr:["Français","Heure","Heure du jour","Intime"],
+    es:["Español","Hora","Hora del día","Íntimo"],
+    ar:["العربية","الساعة","ساعة اليوم","حميمي"],
+    ru:["Русский","Время","Время суток","Интимно"],
+    zh:["中文","时间","一天中的时间","私密"]
   };
   var $=function(i){return document.getElementById(i)},root=document.documentElement,body=document.body;
   var edge=$("edge"),hour=$("hour"),mark=$("mark"),held=null,timer=0,startX=0;
@@ -14,11 +15,15 @@
   /* language */
   function setLang(l,save){
     root.lang=l==="zh"?"zh-Hans":l;root.dir=l==="ar"?"rtl":"ltr";
-    if($("soon"))$("soon").textContent=T[l][1];
-    var P=window.PAGE_TEXT&&PAGE_TEXT[l];if(P)Object.keys(P).forEach(function(i){$(i).textContent=P[i]});edge.setAttribute("aria-label",T[l][2]);
+    $("word").textContent=T[l][1];
+    [].forEach.call(document.querySelectorAll(".intimate"),function(n){n.textContent=T[l][3]});
+    if(mark.className==="intimate")document.title=T[l][3]+", Lyzior";
+    var P=window.PAGE_TEXT&&PAGE_TEXT[l];if(P)Object.keys(P).forEach(function(i){$(i).textContent=P[i]});
+    if(window.pageLang)pageLang(l);
+    edge.setAttribute("aria-label",T[l][2]);
     [].forEach.call(document.querySelectorAll("#langs button"),function(b){b.setAttribute("aria-pressed",b.dataset.l===l)});
     if(save)try{localStorage.setItem("lang",l)}catch(e){}
-    fit();
+    fit();draw();
   }
   Object.keys(T).forEach(function(l){
     var li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("span");
@@ -47,7 +52,7 @@
   function draw(){
     var m=held===null?now():held,w=body.clientWidth,x=m/1440*w,k=Math.floor(m);
     root.style.setProperty("--x",x+"px");
-    edge.classList.toggle("flip",x>w-110);
+    edge.classList.toggle("flip",x+$("hour").parentNode.offsetWidth+8>w);
     hour.textContent=("0"+Math.floor(k/60)).slice(-2)+":"+("0"+k%60).slice(-2);
     edge.setAttribute("aria-valuenow",k);edge.setAttribute("aria-valuetext",hour.textContent);
   }
