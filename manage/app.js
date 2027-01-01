@@ -149,7 +149,7 @@
   // ---------- one picture about to be sent: black and white, red square where you touch ----------
   function sending(x, i, n) {
     return '<div class="send"><div class="head"><b>' + (n > 1 ? 'Image ' + (i + 1) : 'Image') + '</b><button type="button" class="rm" data-a="drop" data-v="' + i + '">Retirer</button></div>' +
-      '<button type="button" class="place' + (x.bw ? ' bw' : '') + '" data-a="place" data-v="' + i + '" aria-label="Placer le carré rouge"><img src="' + x.url + '" alt="">' + (x.sq ? '<img class="sq" src="/manage/icons/square.png" alt="" style="left:' + x.x * 100 + '%;top:' + x.y * 100 + '%;width:' + (x.k || 21.3) + '%">' : '') + '</button>' +
+      '<button type="button" class="place' + (x.bw ? ' bw' : '') + '" data-a="place" data-v="' + i + '" aria-label="Placer le carré rouge"><img src="' + x.url + '" alt="">' + (x.sq ? '<img class="sq" src="/manage/icons/square.png?v=2" alt="" style="left:' + x.x * 100 + '%;top:' + x.y * 100 + '%;width:' + (x.k || 21.3) + '%">' : '') + '</button>' +
       '<div class="opts"><label class="toggle"><input type="checkbox" data-pic="bw" data-v="' + i + '"' + (x.bw ? ' checked' : '') + '><i></i>Noir et blanc</label>' +
       '<label class="toggle"><input type="checkbox" data-pic="sq" data-v="' + i + '"' + (x.sq ? ' checked' : '') + '><i></i>Carré rouge' + (x.sq ? ' : touche l’image' : '') + '</label></div>' +
       (x.bare ? '' : '<label>Titre <span class="small">(facultatif)</span><input type="text" dir="auto" data-pic="title" data-v="' + i + '" value="' + h(x.title) + '"></label><label>Légende <span class="small">(facultatif)</span><textarea dir="auto" data-pic="cap" data-v="' + i + '">' + h(x.cap) + '</textarea></label>') + '</div>';

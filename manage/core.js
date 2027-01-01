@@ -153,7 +153,7 @@
     return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(say('Cette image n’a pas pu être lue.')); }; i.src = URL.createObjectURL(file); });
   }
   var square = null;
-  function redSquare() { return square || (square = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { square = null; no(say('Le carré rouge n’a pas pu être chargé. Réessaie.')); }; i.src = '/manage/icons/square.png'; })); }
+  function redSquare() { return square || (square = new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { square = null; no(say('Le carré rouge n’a pas pu être chargé. Réessaie.')); }; i.src = '/manage/icons/square.png?v=2'; })); }
   // o: { bw, sq, x, y } (x, y: middle of the red square, 0 to 1)
   async function picture(file, o) {
     o = o || {};
