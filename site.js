@@ -1,33 +1,25 @@
 (function(){
-  // One line per language: its name, "time" (red tag), "time of day" (read aloud), "Intimate".
-  // Texts that belong to one page only are in PAGE_TEXT, on that page.
-  var T={
-    en:["English","Time","Time of day","Intimate"],
-    fr:["Français","Heure","Heure du jour","Intime"],
-    es:["Español","Hora","Hora del día","Íntimo"],
-    ar:["العربية","الساعة","ساعة اليوم","حميمي"],
-    ru:["Русский","Время","Время суток","Интимно"],
-    zh:["中文","时间","一天中的时间","私密"]
-  };
+  // The words themselves come from data/site.json, written on each page as NAMES.
+  var T={en:"English",fr:"Français",es:"Español",ar:"العربية",ru:"Русский",zh:"中文"};
   var $=function(i){return document.getElementById(i)},root=document.documentElement,body=document.body;
   var edge=$("edge"),hour=$("hour"),mark=$("mark"),held=null,timer=0,startX=0;
 
   /* language */
   function setLang(l,save){
     root.lang=l==="zh"?"zh-Hans":l;root.dir=l==="ar"?"rtl":"ltr";
-    $("word").textContent=T[l][1];
-    [].forEach.call(document.querySelectorAll(".intimate"),function(n){n.textContent=T[l][3]});
-    if(mark.className==="intimate")document.title=T[l][3]+", Lyzior";
-    var P=window.PAGE_TEXT&&PAGE_TEXT[l];if(P)Object.keys(P).forEach(function(i){$(i).textContent=P[i]});
-    if(window.pageLang)pageLang(l);
-    edge.setAttribute("aria-label",T[l][2]);
+    var say=function(k){var n=window.NAMES&&NAMES[k];return n?n[l]||n.en:""};
+    [].forEach.call(document.querySelectorAll("[data-t]"),function(n){var v=say(n.dataset.t);if(v){if(n.tagName==="IMG")n.alt=v;else n.textContent=v}});
+    [].forEach.call(document.querySelectorAll("[data-l]"),function(n){n.setAttribute("aria-label",say(n.dataset.l))});
+    mark.classList.toggle("ar",/[\u0600-\u06ff]/.test(mark.textContent));
+    if(mark.textContent!=="Lyzior")document.title=mark.textContent+", Lyzior";
+    edge.setAttribute("aria-label",say("day"));
     [].forEach.call(document.querySelectorAll("#langs button"),function(b){b.setAttribute("aria-pressed",b.dataset.l===l)});
     if(save)try{localStorage.setItem("lang",l)}catch(e){}
     fit();draw();
   }
   Object.keys(T).forEach(function(l){
     var li=document.createElement("li"),b=document.createElement("button"),s=document.createElement("span");
-    b.type="button";b.dataset.l=l;b.lang=l;s.textContent=T[l][0];b.appendChild(s);
+    b.type="button";b.dataset.l=l;b.lang=l;s.textContent=T[l];b.appendChild(s);
     b.onclick=function(){setLang(l,true)};li.appendChild(b);$("langs").appendChild(li);
   });
   function firstLang(){
@@ -40,6 +32,7 @@
 
   /* the name fills the sheet */
   function fit(){
+    if(mark.classList.contains("long"))return; // titles of texts run over several lines
     var m=mark.parentNode,up=getComputedStyle(mark).writingMode!=="horizontal-tb";
     mark.style.fontSize="100px";
     var r=mark.getBoundingClientRect(),long=up?r.height:r.width,wide=up?r.width:r.height;
