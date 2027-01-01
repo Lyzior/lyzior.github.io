@@ -56,7 +56,7 @@
       '<title>' + esc(full) + '</title>\n<meta name="description" content="' + esc(p.about || full) + '">\n<meta name="theme-color" content="' + esc(d.design.light || DESIGN.light) + '">\n' +
       '<link rel="icon" href="' + ICON + '">\n<link rel="preload" href="/fonts/latin.woff2" as="font" type="font/woff2" crossorigin>\n' +
       '<link rel="stylesheet" href="/site.css?v=' + css + '">\n<link rel="stylesheet" href="/custom.css?v=' + custom + '">\n</head>\n' +
-      '<body' + (p.cls ? ' class="' + p.cls + '"' : '') + '>\n<div class="day"></div>\n<div class="night"></div>\n<div class="sheet">\n  <header>\n' +
+      '<body' + (p.cls ? ' class="' + p.cls + '"' : '') + '>\n' + (p.open ? '<script src="/splash.js?v=' + ver('splash.js') + '" data-text="' + esc(d.words.splash && d.words.splash.en) + '"></script>\n' : '') + '<div class="day"></div>\n<div class="night"></div>\n<div class="sheet">\n  <header>\n' +
       '    <div class="state"><nav>' + p.nav.join('<br>') + '</nav></div>\n    <ul class="langs" id="langs"></ul>\n  </header>\n' +
       '  <main><h1 id="mark"' + (p.long ? ' class="long" dir="auto"' : '') + (p.t ? ' data-t="' + esc(p.t) + '"' : '') + (p.e ? ' data-e="' + esc(p.e) + '"' : '') + '>' + esc(p.title) + '</h1></main>\n</div>\n' +
       '<div class="edge" id="edge" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0" aria-label="Time of day"><span class="hour"><bdi data-t="time" data-e="word:time">' + esc(d.words.time.en) + '</bdi> <span id="hour">00:00</span></span></div>\n' +
@@ -91,7 +91,7 @@
     // few places: in the corner; many: a numbered list, and the page scrolls
     function hub(path, title, list, back, t, e) {
       var many = list.length > 3;
-      put(path, { title: title, t: t, e: e, cls: many ? 'roll' : '', nav: back.concat(many ? [] : list.map(function (n) { return link(d, n); })), sections: many ? places(list) : '' });
+      put(path, { title: title, t: t, e: e, cls: many ? 'roll' : '', open: path === 'index.html', nav: back.concat(many ? [] : list.map(function (n) { return link(d, n); })), sections: many ? places(list) : '' });
     }
     hub('index.html', 'Lyzior', top, [], '', '');
 

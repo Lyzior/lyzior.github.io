@@ -1,8 +1,8 @@
 /* Lyzior, Manage: opens without network, and keeps what is shared to it until the app takes it.
    Only the app's own files are kept, never GitHub's answers nor the key.
    Change V and the ?v= numbers (here and in index.html) each time one of these files changes. */
-const V = 'lz-v1', SHARE = 'lz-share';
-const SHELL = ['/manage/', '/manage/app.css?v=1', '/manage/build.js?v=1', '/manage/core.js?v=1', '/manage/help.js?v=1', '/manage/app.js?v=1', '/manage/icons/square.png', '/manage/icons/icon-192.png', '/fonts/latin.woff2'];
+const V = 'lz-v2', SHARE = 'lz-share';
+const SHELL = ['/manage/', '/manage/app.css?v=1', '/manage/build.js?v=2', '/manage/core.js?v=1', '/manage/help.js?v=1', '/manage/app.js?v=2', '/manage/icons/square.png', '/manage/icons/icon-192.png', '/fonts/latin.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => /^lz-v/.test(k) && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 async function share(req) {

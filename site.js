@@ -73,7 +73,8 @@
   document.addEventListener("visibilitychange",function(){if(!document.hidden)draw()});
   setInterval(function(){if(held===null)draw()},1000);
   setLang(firstLang(),false);
-  held=0;draw();held=null;
-  requestAnimationFrame(function(){requestAnimationFrame(function(){glide();draw()})});
+  function start(m){held=m;draw();held=null;requestAnimationFrame(function(){requestAnimationFrame(function(){glide();draw()})})}
+  // after the opening (splash.js), the edge leaves from the middle, where the card closed
+  if(window.OPENING)addEventListener("opened",function(){start(720)},{once:true});else start(0);
   if(document.fonts)document.fonts.ready.then(fit);
 })();

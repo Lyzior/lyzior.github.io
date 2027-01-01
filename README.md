@@ -4,7 +4,8 @@ The site is published from the `gh-pages` branch. Push every change to both: `gi
 
 - `data/site.json` holds everything that is shown: places (`nodes`), pictures, articles, videos, links, words in 6 languages, design.
 - `manage/build.js` makes every page from it. By hand: `node manage/build.js`, then commit. Never edit a generated page (list: `built` in `site.json`): it is overwritten.
-- `site.css`, `site.js`, `gallery.js` are written by hand. `custom.css` is made by Manage, Design.
+- `splash.js`: the opening of the home page, 100 tarot cards drawn by code, one per visit. Look at one: `/?card=1` to `/?card=100`.
+- `site.css`, `site.js`, `gallery.js`, `splash.js` are written by hand. `custom.css` is made by Manage, Design.
 - A place with nothing in it is not shown.
 
 ## Manage (`/manage/`)

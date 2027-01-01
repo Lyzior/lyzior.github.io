@@ -262,8 +262,8 @@
       return '<p class="sub">L’ordre d’ici est celui du site. « Cacher » retire la page du site, sans rien supprimer.</p>' + LZ.kids(D, '').map(function (n) { return '<div class="mlist">' + one(n) + LZ.kids(D, n.slug).map(function (k) { return one(k, 1); }).join('') + '</div>'; }).join('');
     },
     words: function () {
-      var W = { time: 'Sur la ligne rouge', made: 'Sous les images faites avec l’IA', day: 'Lu à voix haute : la ligne rouge', prev: 'Lu à voix haute : précédente', next: 'Lu à voix haute : suivante', shut: 'Lu à voix haute : fermer' };
-      return Object.keys(W).map(function (k) { return box(W[k], LZ.LANGS.map(function (l) { return field('w_' + k + '_' + l, LN[l], { v: D.words[k][l], dir: l === 'ar' ? 'rtl' : 'ltr' }); }).join('')); }).join('') + '<div class="actionbar"><button type="button" class="btn" data-a="saveWords">Enregistrer</button></div>';
+      var W = { splash: 'Phrase de l’ouverture (carte de tarot)', time: 'Sur la ligne rouge', made: 'Sous les images faites avec l’IA', day: 'Lu à voix haute : la ligne rouge', prev: 'Lu à voix haute : précédente', next: 'Lu à voix haute : suivante', shut: 'Lu à voix haute : fermer' };
+      return Object.keys(W).map(function (k) { if (!D.words[k]) return ''; return box(W[k], (k === 'splash' ? ['en'] : LZ.LANGS).map(function (l) { return field('w_' + k + '_' + l, LN[l], { v: D.words[k][l], dir: l === 'ar' ? 'rtl' : 'ltr' }); }).join('')); }).join('') + '<div class="actionbar"><button type="button" class="btn" data-a="saveWords">Enregistrer</button></div>';
     },
 
     // ---------- design, files, history, settings ----------
