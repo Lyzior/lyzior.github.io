@@ -418,6 +418,20 @@
      "at": "2027-01-01T23:13"
     }
    ]
+  },
+  {
+   "slug": "graphic-cards",
+   "parent": "artmisc",
+   "kind": "images",
+   "names": {
+    "en": "Graphic cards",
+    "fr": "Cartes graphiques",
+    "es": "Tarjetas gráficas",
+    "ar": "بطاقات الرسومات",
+    "ru": "Графические карты",
+    "zh": "图形卡"
+   },
+   "items": []
   }
  ],
  "built": [
